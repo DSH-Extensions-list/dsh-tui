@@ -372,6 +372,17 @@ export const getCodeFrameStyle = codeFrameStyleStore.get
 export const applyCodeFrameStyle = codeFrameStyleStore.apply
 
 /**
+ * Whether the `present` delivery card shows Nerd Font file-type icons
+ * (settings `dsh-tui.nerdFontIcons`, default off). Off keeps the font-safe
+ * four-cell type badges; on assumes a Nerd Font Mono whose glyphs occupy
+ * one terminal cell.
+ */
+const nerdFontIconsStore = createLiveSetting<boolean>(false, value => value === true)
+export const subscribeNerdFontIcons = nerdFontIconsStore.subscribe
+export const getNerdFontIcons = nerdFontIconsStore.get
+export const applyNerdFontIcons = nerdFontIconsStore.apply
+
+/**
  * How LaTeX math in replies renders (settings `dsh-tui.mathRendering`):
  * `auto` picks the best available backend (today the Unicode renderer),
  * `image` typesets complete block formulas as terminal images where the
@@ -515,7 +526,7 @@ export function persistentSidePanelId(id: string): string {
 /** Every built-in panel's id in the order the default lays them out. This is
  *  the ordering skeleton of `ALL_SIDE_PANELS`, not a snapshot of what is
  *  enabled: the resolver drops the ids that are not registered. */
-export const DEFAULT_SIDE_PANEL_IDS = 'todo,jobs,agents,info,trajectory,workspace,btw,companion'
+export const DEFAULT_SIDE_PANEL_IDS = 'todo,jobs,agents,info,trajectory,workspace,btw,companion,plugins'
 
 /** `sidePanel.panels`'s "show everything" token — the default. Under it the
  *  enabled set follows the registry: plugin panels registered later appear

@@ -79,6 +79,16 @@ export type ScrollBoxProps = Except<Styles, 'textWrap' | 'overflow' | 'overflowX
    * grows. Unset manually via scrollTo/scrollBy to break the stickiness.
    */
   stickyScroll?: boolean;
+  /**
+   * When false, content growth never re-pins the viewport to the new bottom
+   * (the renderer's positional at-bottom follow). Explicit scrolling — wheel,
+   * keyboard, scrollTo/scrollToBottom — is unchanged. Defaults to true.
+   *
+   * For a list whose content can go from exactly fitting the viewport to
+   * overflowing (a background refresh), the positional follow would treat
+   * scrollTop 0 with maxScroll 0 as "at the bottom" and jump to the new tail.
+   */
+  followBottom?: boolean;
 };
 
 /**
@@ -95,6 +105,7 @@ function ScrollBox({
   children,
   ref,
   stickyScroll,
+  followBottom,
   ...style
 }: PropsWithChildren<ScrollBoxProps>): React.ReactNode {
   const domRef = useRef<DOMElement>(null);
@@ -184,6 +195,10 @@ function ScrollBox({
       // breaks stickiness. Render code checks ?? precedence.
       el.stickyScroll = false;
       el.pendingScrollDelta = undefined;
+      el.scrollFollowPending = false;
+      // The next paint establishes a new follow baseline at the jump target,
+      // so a wheel in the same input batch cannot include the jump distance.
+      el.scrollPaintedTop = undefined;
       el.scrollAnchor = undefined;
       el.scrollTop = Math.max(0, Math.floor(y));
       scrollMutated(el);
@@ -193,6 +208,8 @@ function ScrollBox({
       if (!box) return;
       box.stickyScroll = false;
       box.pendingScrollDelta = undefined;
+      box.scrollFollowPending = false;
+      box.scrollPaintedTop = undefined;
       box.scrollAnchor = {
         el,
         offset
@@ -259,6 +276,8 @@ function ScrollBox({
       const viewportH = el.scrollViewportHeight ?? 0;
       const maxScroll = Math.max(0, (el.scrollHeight ?? 0) - viewportH);
       el.pendingScrollDelta = undefined;
+      el.scrollFollowPending = false;
+      el.scrollPaintedTop = undefined;
       el.stickyScroll = true;
       // Jump intent is not wheel debt: mounting the union of the current
       // position and a far pending delta defeats virtualization. MessageList's
@@ -321,6 +340,11 @@ function ScrollBox({
       const next = Math.max(0, Math.round(current + delta));
       if (next === current) return;
       el.scrollTop = next;
+      // Keep the painted baseline in the same content coordinates without
+      // consuming the wheel remainder still waiting behind a mount clamp.
+      if (el.scrollPaintedTop !== undefined) {
+        el.scrollPaintedTop += next - current;
+      }
       // This moves content coordinates, not user intent. Translate the trusted
       // bottom by the applied delta so a positive remeasurement cannot look
       // like scrolling past the old max and accidentally restore sticky.
@@ -398,6 +422,8 @@ function ScrollBox({
     overflowY: 'scroll'
   }} {...stickyScroll ? {
     stickyScroll: true
+  } : {}} {...followBottom === false ? {
+    followBottom: false
   } : {}}>
       <Box flexDirection="column" flexGrow={1} flexShrink={0} width="100%">
         {children}
