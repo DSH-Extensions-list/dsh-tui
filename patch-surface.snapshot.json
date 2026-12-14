@@ -5,6 +5,7 @@
     "dsh-tui-storage-domain",
     "dsh-tui-workspace",
     "dsh-tui-code-runtime",
+    "dsh-tui-model-selection-defaults",
     "dsh-tui-subagent-model-selection-settings",
     "dsh-tui-workspaces",
     "dsh-tui-command-trees",
@@ -199,6 +200,25 @@
         "tool-ralph",
         "tool-subagent-list-agents"
       ],
+      "webAppDisablesBeyondTui": [
+        "tool-plugin-manager",
+        "workflow-ptc"
+      ],
+      "insertsSharedWithWebApp": []
+    },
+    "0.3.0-alpha.1": {
+      "disablesBeyondWebApp": [
+        "tool-ralph",
+        "tool-subagent-list-agents"
+      ],
+      "webAppDisablesBeyondTui": [
+        "tool-plugin-manager",
+        "workflow-ptc"
+      ],
+      "insertsSharedWithWebApp": []
+    },
+    "0.3.0-rc.1": {
+      "disablesBeyondWebApp": [],
       "webAppDisablesBeyondTui": [
         "tool-plugin-manager",
         "workflow-ptc"
