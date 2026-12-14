@@ -1,6 +1,6 @@
 {
   "name": "@deepseek-harness-tui/dsh-tui",
-  "version": "0.21.2-local.20261214.1",
+  "version": "0.21.2",
   "description": "Interactive terminal interface for DeepSeek Harness agents, sessions and tools.",
   "keywords": [
     "dsh",
@@ -143,8 +143,7 @@
     "guide"
   ],
   "engines": {
-    "node": "^22.19 || >=24",
-    "dsh": "0.3.0-rc.1"
+    "node": "^22.19 || >=24"
   },
   "scripts": {
     "clean": "node scripts/clean-lib.mjs",
